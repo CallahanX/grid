@@ -32,10 +32,10 @@ export default function Login() {
   return (
     <div className="wrap tiny stack">
       <h1>{waiting ? 'Oyların sayılsın' : 'GRID’e gir'}</h1>
-      <p>{sent ? <>Kodu <b>{email}</b> adresine gönderdik. Gelmediyse spam klasörüne bak.</> : 'E-postana 6 haneli kod göndeririz. Şifre yok, bu sayfadan ayrılman gerekmez.'}</p>
+      <p>{sent ? <>Kodu <b>{email}</b> adresine gönderdik. Gelmediyse spam klasörüne bak.</> : 'E-postana giriş kodu göndeririz. Şifre yok, bu sayfadan ayrılman gerekmez.'}</p>
       {sent ? <form className="stack" onSubmit={verify}>
-        <label className="field">6 haneli kod<input className="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></label>
-        <button className="btn" disabled={busy || code.length !== 6}>Giriş yap</button>
+        <label className="field">Giriş kodu<input className="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6,10}" maxLength={10} required autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></label>
+        <button className="btn" disabled={busy || code.length < 6}>Giriş yap</button>
         <div className="row between"><button type="button" className="link" onClick={() => setSent(false)}>E-postayı değiştir</button><button type="button" className="link" disabled={busy} onClick={() => send()}>Yeniden gönder</button></div>
       </form> : <form className="stack" onSubmit={send}>
         <label className="field">E-posta<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ornek@eposta.com" /></label>
