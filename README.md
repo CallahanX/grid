@@ -15,8 +15,8 @@ Online otomobil fuarı ve araç oylama platformu. Pilot bölge Ankara.
 
    | Ad | Değer |
    | --- | --- |
-   | `VITE_SUPABASE_URL` | Proje adresi |
-   | `VITE_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...` anahtarı |
+   | `VITE_SUPABASE_URL` | Proje adresi (girilmezse `deploy.yml` içindeki canlı proje kullanılır) |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...` anahtarı (girilmezse `deploy.yml` içindeki kullanılır) |
    | `VITE_LEGAL_OWNER` | KVKK metnindeki veri sorumlusu |
    | `VITE_LEGAL_EMAIL` | KVKK başvuru e-postası |
    | `VITE_GOOGLE_LOGIN` | Google girişi kurulunca `1` |

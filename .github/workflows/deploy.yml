@@ -25,8 +25,9 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          # İkisi de tarayıcıya giden, herkese açık değerler. Depo değişkeni girilirse o kullanılır.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://kyjenttmcasrqzsgiona.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_JgxdNr-m-1kfAfpdCHG13w_kyQnnDet' }}
           VITE_GOOGLE_LOGIN: ${{ vars.VITE_GOOGLE_LOGIN }}
           VITE_LEGAL_OWNER: ${{ vars.VITE_LEGAL_OWNER }}
           VITE_LEGAL_EMAIL: ${{ vars.VITE_LEGAL_EMAIL }}
