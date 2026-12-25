@@ -49,3 +49,15 @@ export async function exhibit(u: TestUser, extra: object = {}) {
   if (error) throw error;
   return data as number;
 }
+/** Moderatör, o an gördüğü hâli onaylar ya da sebebiyle reddeder. */
+export async function review(m: TestUser, id: number, reason?: string) {
+  const { data } = await m.db.from('exhibits').select('submitted_at').eq('id', id).single();
+  return m.db.rpc('review_exhibit', { p_id: id, p_approve: !reason, p_reason: reason, p_seen: data?.submitted_at });
+}
+/** Hesabın bütün dosyalarını siler; site hesabı silmeden önce aynısını yapar. */
+export async function clean(u: TestUser) {
+  for (const b of ['photos', 'hidden-photos']) {
+    const { data } = await u.db.storage.from(b).list(u.id, { limit: 1000 });
+    if (data?.length) await u.db.storage.from(b).remove(data.map((f) => `${u.id}/${f.name}`));
+  }
+}

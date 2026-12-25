@@ -115,6 +115,15 @@ await goto(m, '/'); await m.locator('.side').first().waitFor(); await m.waitForT
 await goto(p, '/sergiler'); await p.locator('.card').first().waitFor(); await p.getByRole('button', { name: 'Filtrele' }).click(); await p.waitForTimeout(300); await shot(p, 'm-filtre'); await p.locator('dialog').getByRole('button', { name: /^Çankaya/ }).click(); await p.locator('dialog').getByRole('button', { name: /sergiyi göster/ }).click(); await p.getByRole('heading', { name: 'Çankaya', exact: true }).waitFor();
 await goto(p, '/siralama'); await p.locator('.podium').waitFor(); await p.waitForTimeout(400); await shot(p, 'm-siralama');
 
+console.log('Yayından kaldırma');
+await goto(m, '/yonetim'); await m.getByRole('button', { name: /Raporlar/ }).click(); await m.getByRole('button', { name: 'Yayından kaldır' }).first().click(); await m.getByText('fotoğrafları kapandı').waitFor({ timeout: 15000 });
+const gone = (await admin.from('exhibits').select('id, exhibit_photos(path)').eq('status', 'hidden').order('id', { ascending: false }).limit(1).single()).data!, file = (gone.exhibit_photos as { path: string }[])[0].path;
+check((await admin.storage.from('photos').download(file)).error, 'kaldırılan fotoğraf açık depoda yok');
+await m.getByRole('heading', { name: 'Kaldırılan sergiler' }).waitFor(); await m.waitForTimeout(500); await shot(m, 'd-kaldirilan');
+check(await m.getByRole('button', { name: 'Fotoğrafları kapat' }).count() === 0, 'yarım kalan taşıma yok');
+await m.getByRole('button', { name: 'Geri aç' }).first().click(); await m.getByText('Sergi yeniden yayında.').waitFor({ timeout: 15000 });
+check(!(await admin.storage.from('photos').download(file)).error, 'geri açılınca fotoğraf döndü');
+
 console.log('Dar ekranda taşma');
 const n = await open('dar', 360, 740);
 for (const r of ['/', '/sergiler', `/sergi/${ex.id}`, '/kafa-kafaya', '/siralama', '/giris', '/kurallar', '/gizlilik', `/garaj/deneme.${tag}`]) { await goto(n, r); await n.waitForTimeout(500); const o = await n.evaluate(() => document.documentElement.scrollWidth - innerWidth); check(o <= 0, `${r} taşmıyor`); }

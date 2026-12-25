@@ -68,5 +68,34 @@ export async function nextDuel(seen: string[]): Promise<Duel | null> {
 
 /** Veritabanı kayıtları silinince geride kalan fotoğraf dosyalarını kaldırır. */
 export async function removeFiles(paths: string[]) {
-  if (paths.length) await db.storage.from('photos').remove(paths);
+  if (paths.length) await Promise.all(BUCKETS.map((b) => db.storage.from(b).remove(paths)));
+}
+/** Hesap silinirken klasördeki her dosyayı kaldırır; yarım kalmış yüklemeler de dahil. */
+export async function removeAllFiles(uid: string) {
+  for (const b of BUCKETS) {
+    const { data, error } = await db.storage.from(b).list(uid, { limit: 1000 });
+    if (error) throw error;
+    if (data.length) await db.storage.from(b).remove(data.map((f) => `${uid}/${f.name}`));
+  }
+}
+
+// Kaldırılan serginin fotoğrafları herkese kapalı ikinci depoda durur.
+const BUCKETS = ['photos', 'hidden-photos'] as const;
+const filesOf = (e: Exhibit) => e.exhibit_photos.flatMap((p) => [p.path, p.thumb]);
+/** Kaldırılan sergilerin kapalı depodaki dosyaları için kısa süreli adresler. Listede olmayan dosya hâlâ herkese açıktır. */
+export async function hiddenUrls(list: Exhibit[]): Promise<Map<string, string>> {
+  const paths = list.flatMap(filesOf);
+  if (!paths.length) return new Map();
+  const { data, error } = await db.storage.from('hidden-photos').createSignedUrls(paths, 600);
+  if (error) throw error;
+  return new Map(data.filter((x) => x.path && x.signedUrl && !x.error).map((x) => [x.path!, x.signedUrl!]));
+}
+export const isClosed = (e: Exhibit, urls: Map<string, string>) => filesOf(e).every((p) => urls.has(p));
+/** Fotoğrafları açık ve kapalı depo arasında taşır. Yarım kalırsa yeniden çağrılabilir. */
+export async function moveFiles(e: Exhibit, hide: boolean) {
+  const closed = await hiddenUrls([e]), [from, to] = hide ? BUCKETS : [BUCKETS[1], BUCKETS[0]];
+  for (const p of filesOf(e)) if (closed.has(p) !== hide) {
+    const { error } = await db.storage.from(from).move(p, p, { destinationBucket: to });
+    if (error) throw error;
+  }
 }

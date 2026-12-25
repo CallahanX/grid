@@ -8,7 +8,7 @@ Online otomobil fuarı ve araç oylama platformu. Pilot bölge Ankara.
 ## Canlıya alma
 
 1. **Supabase projesi aç.** Bölge olarak Frankfurt seç.
-2. **Veritabanını kur.** Bilgisayarda: `npx supabase login`, `npx supabase link --project-ref PROJE`, `npx supabase db push`. Alternatif: `supabase/migrations` içindeki üç dosyayı sırayla SQL Editor'de çalıştır.
+2. **Veritabanını kur.** Bilgisayarda: `npx supabase login`, `npx supabase link --project-ref PROJE`, `npx supabase db push`. Alternatif: `supabase/migrations` içindeki dosyaları sırayla SQL Editor'de çalıştır.
 3. **Giriş e-postasını ayarla.** Authentication > Emails bölümünde "Magic link" ve "Confirm signup" şablonlarına `supabase/templates/code.html` içeriğini yapıştır. SMTP Settings'e bir e-posta gönderim hizmeti ekle; Supabase'in kendi gönderimi yalnızca ekip adreslerine çalışır.
 4. **Adresleri tanıt.** Authentication > URL Configuration: Site URL ve Redirect URL `https://callahanx.github.io/grid/`.
 5. **GitHub ayarları.** Settings > Pages > Source: GitHub Actions. Settings > Secrets and variables > Actions > **Variables** altına ekle:
@@ -51,3 +51,4 @@ Testler: `npm test` veritabanı kurallarını, `npm run build && npm run preview
 
 - Kim neyi görebilir: `supabase/migrations/20261224000001_schema.sql`
 - Yayın, oy, puan ve moderasyon: `supabase/migrations/20261224000002_functions.sql`
+- Güvenlik düzeltmeleri (oy sınırı, kaldırılan fotoğraflar, hız sınırları): `supabase/migrations/20261226000001_security.sql`. Son hâli bu dosyadadır; oy ve onay işlevlerini burada yeniden tanımlar.

@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useApp, useLoad } from '../app.tsx';
 import { AreaSelect } from '../components/AreaSelect.tsx';
 import { Dialog, ExhibitCard, Failed, Img, Loading, NeedLogin, Verified } from '../components/ui.tsx';
-import { cardsByIds, exhibits, removeFiles } from '../lib/data.ts';
+import { cardsByIds, exhibits, removeAllFiles, removeFiles } from '../lib/data.ts';
 import { db, message, rpc } from '../lib/supabase.ts';
 import { title, type Exhibit, type Profile, type Status } from '../lib/types.ts';
 
@@ -45,9 +45,8 @@ export default function Garage() {
     const what = remove; setRemove(null);
     if (what === 'account') {
       try {
-        const files: string[] = [];
-        for (const e of mine) files.push(...(await rpc<string[]>('delete_exhibit', { p_id: e.id })));
-        await removeFiles(files);
+        for (const e of mine) await rpc('delete_exhibit', { p_id: e.id });
+        await removeAllFiles(uid!);
         await rpc('delete_my_account');
         await db.auth.signOut({ scope: 'local' });
         toast('Hesabın ve sergilerin silindi.');
@@ -65,7 +64,7 @@ export default function Garage() {
       <section className="stack"><div className="row between"><h2>Sergilerim</h2><Link className="btn" to="/sergi-ac">Sergi Aç</Link></div>
         {mine.length ? <div className="list">{mine.map((e) => {
           const v = { ...e.catalog, custom_model: e.custom_model, year: e.year, engine: e.engine }, [t, cls] = STATUS[e.status];
-          return <div key={e.id} className="mine"><div className="frame"><Img path={e.exhibit_photos[0]?.thumb ?? null} alt="" /></div>
+          return <div key={e.id} className="mine"><div className="frame"><Img path={e.status === 'hidden' ? null : e.exhibit_photos[0]?.thumb ?? null} alt="" /></div>
             <div className="stack tiny-gap"><h3>{e.status === 'approved' ? <Link to={`/sergi/${e.id}`}>{title(v)}</Link> : title(v)}</h3><span><span className={`state ${cls}`}>{t}</span></span>
               {e.status === 'pending' && <span className="soft sm">En geç 24 saat içinde bakılır.</span>}
               {e.reject_reason && <span className="sm">Sebep: {e.reject_reason}.{e.status === 'rejected' && ' Düzeltip yeniden gönderebilirsin.'}</span>}

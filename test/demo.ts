@@ -2,7 +2,7 @@
 // Araçlar, garajlar ve oylar uydurmadır; canlı siteye yüklenmez (helpers.ts yalnızca yerele izin verir).
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { admin, photos, user, type TestUser } from './helpers.ts';
+import { admin, photos, review, user, type TestUser } from './helpers.ts';
 
 type Car = { id: number; tur: string; marka: string; seri: string; model: string; yil: number; motor: string; yakit: string; renk: string; konsept: string; ilce: string; semt: string; lakap: string; etiket: string[]; setup: object; hikaye: string; garaj: string; onay: number };
 const MODEL: Record<string, [string, string]> = { VTI: ['Civic', 'EK / VTI'], '1.6': ['Şahin', '1.6'], '200': ['W123', 'W123'], Mk3: ['Leon', '5F'] };
@@ -32,7 +32,7 @@ for (const [i, c] of cars.entries()) {
   const { data, error } = await u.db.rpc('submit_exhibit', { p: { catalog_id: row.id, concept: c.konsept, location_id: place.id, year: c.yil, engine: c.motor, fuel: c.yakit, color: c.renk, nickname: c.lakap, story: c.hikaye, tags: c.etiket, setup: c.setup, declared: true }, p_photos: pics.map((p, k) => ({ ...p, angle: ['Yan', 'Arka', 'Jant / Duruş'][k] })) });
   if (error) throw error;
   ids.push(data);
-  if (i < 14) await mod.db.rpc('review_exhibit', { p_id: data, p_approve: true });
+  if (i < 14) await review(mod, data);
 }
 await browser.close();
 // Biraz oy: küçük numaralı araçlar daha sık kazanır.
