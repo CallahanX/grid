@@ -23,15 +23,15 @@ const shot = (p: Page, n: string) => p.screenshot({ path: `${OUT}${n}.png` });
 async function code(email: string): Promise<string> {
   for (let i = 0; i < 30; i++) {
     const r = await (await fetch(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent('to:' + email)}`)).json() as { messages: { ID: string }[] };
-    if (r.messages[0]) { const m = await (await fetch(`http://127.0.0.1:54324/api/v1/message/${r.messages[0].ID}`)).json() as { Text: string; Subject: string }; return m.Subject.match(/\d{6}/)![0]; }
+    if (r.messages[0]) { const m = await (await fetch(`http://127.0.0.1:54324/api/v1/message/${r.messages[0].ID}`)).json() as { Text: string; Subject: string }; return m.Subject.match(/\d{6,10}/)![0]; }
     await new Promise((x) => setTimeout(x, 200));
   }
   throw new Error('Kod e-postası gelmedi');
 }
 async function login(p: Page, email: string) {
   await p.getByLabel('E-posta').fill(email); await p.getByRole('button', { name: 'Kod gönder' }).click();
-  await p.getByLabel('6 haneli kod').waitFor();
-  await p.getByLabel('6 haneli kod').fill(await code(email)); await p.getByRole('button', { name: 'Giriş yap' }).click();
+  await p.getByLabel('Giriş kodu').waitFor();
+  await p.getByLabel('Giriş kodu').fill(await code(email)); await p.getByRole('button', { name: 'Giriş yap' }).click();
 }
 
 const tag = Date.now().toString(36), email = `e2e-${tag}@test.local`, modEmail = `mod-${tag}@test.local`;
