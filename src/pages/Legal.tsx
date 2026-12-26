@@ -26,7 +26,7 @@ const PAGES: Record<string, { title: string; body: ReactNode }> = {
     <h2>Sorumluluğun</h2><p>Yüklediğin içeriğin sana ait olduğunu ve kimsenin hakkını ihlal etmediğini beyan edersin. Yanlış beyandan sen sorumlusun.</p>
     <h2>Yayından kaldırma</h2><p>Kurallara aykırı sergileri kaldırabilir, kötüye kullanılan hesapları kapatabiliriz. Hakkının ihlal edildiğini düşünüyorsan sergideki “Sorun bildir” düğmesini kullan ya da {CONTACT} adresine yaz.</p>
     <h2>Sıralama ve oylar</h2><p>Puanlar eğlence amaçlıdır; aracın değeri ya da teknik durumu hakkında bir değerlendirme değildir.</p>
-    <h2>Hizmet</h2><p>GRID pilot aşamadadır. Kesinti olabilir, özellikler değişebilir.</p></> },
+    <h2>Hizmet</h2><p>GRID, geliştirme aşamasında olan bir girişim fikridir ve henüz aktif bir hizmet değildir. Kesinti olabilir, özellikler değişebilir.</p></> },
 };
 
 export default function Legal({ page }: { page: string }) {

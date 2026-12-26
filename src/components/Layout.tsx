@@ -34,9 +34,11 @@ export function Layout({ children }: { children: ReactNode }) {
         <nav aria-label="Ana menü">{NAV.slice(1).map(([to, t]) => <NavLink key={to} to={to}>{t}{dot(to)}</NavLink>)}</nav>
         <Link className="btn" to="/sergi-ac">Sergi Aç</Link>
       </div></header>
+      <p className="stage"><b>Girişim fikri</b> <span>Geliştirme aşamasında, henüz aktif değil.</span></p>
       <main id="icerik" tabIndex={-1}>{children}</main>
       <footer className="foot"><div className="wrap">
         <b>GRID · Aracını Grid’e çek.</b>
+        <p>GRID, geliştirme aşamasında olan bir girişim fikridir. Henüz aktif bir hizmet değildir; gördüklerin deneme sürümüdür.</p>
         <nav className="row" aria-label="Alt bağlantılar"><Link to="/kurallar">Kurallar</Link><Link to="/gizlilik">Gizlilik ve KVKK</Link><Link to="/kosullar">Kullanım koşulları</Link>{moderator && <Link to="/yonetim">Moderatör paneli</Link>}</nav>
       </div></footer>
       <nav className="tabs" aria-label="Alt menü">{NAV.map(([to, t, d]) => (

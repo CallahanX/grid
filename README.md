@@ -1,6 +1,10 @@
 # GRID
 
-Online otomobil fuarı ve araç oylama platformu. Pilot bölge Ankara.
+> **Durum: girişim fikri, geliştirme aşamasında.** GRID henüz aktif bir hizmet değildir. Yayındaki site deneme sürümüdür.
+
+Online otomobil fuarı ve araç oylama platformu fikri. Araç sahipleri otomobillerini satmak için değil sergilemek için ekler; ziyaretçiler "Kafa Kafaya" düellolarda oy verir ve semt sıralaması oluşur. Planlanan pilot bölge Ankara.
+
+Deneme sürümü: https://callahanx.github.io/grid/
 
 - **Arayüz:** React + Vite, GitHub Pages üzerinde (`/grid/`)
 - **Arka uç:** Supabase (giriş, veritabanı, fotoğraf deposu, yetki kuralları)
