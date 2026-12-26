@@ -106,7 +106,7 @@ function Wizard({ uid, old }: { uid: string; old?: Exhibit }) {
         const { full, thumb } = await finish(s.blob!, s.masks), base = `${uid}/${crypto.randomUUID()}`;
         const files = [[`${base}.jpg`, full], [`${base}-k.jpg`, thumb]] as const;
         for (const [path, body] of files) {
-          const { error } = await db.storage.from('photos').upload(path, body, { contentType: 'image/jpeg', cacheControl: '31536000' });
+          const { error } = await db.storage.from('photos').upload(path, body, { contentType: 'image/jpeg', cacheControl: '3600' });
           if (error) throw error;
           uploaded.push(path);
         }

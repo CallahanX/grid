@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { admin, anon, car, exhibit, ids, photos, user, type TestUser } from './helpers';
+import { admin, anon, car, clean, exhibit, ids, photos, review, user, type TestUser } from './helpers';
 
 let owner: TestUser, other: TestUser, voter: TestUser, mod: TestUser;
 let a: number, b: number;
@@ -34,13 +34,13 @@ describe('yayın ve moderasyon', () => {
   it('sebepsiz ret olmaz, sebepli ret sahibine bildirilir', async () => {
     const id = await exhibit(owner);
     expect((await mod.db.rpc('review_exhibit', { p_id: id, p_approve: false })).error).toBeTruthy();
-    expect((await mod.db.rpc('review_exhibit', { p_id: id, p_approve: false, p_reason: 'Plaka açık' })).error).toBeNull();
+    expect((await review(mod, id, 'Plaka açık')).error).toBeNull();
     const n = await owner.db.from('notifications').select('body').eq('exhibit_id', id);
     expect(n.data?.[0].body).toContain('Plaka açık');
     expect((await other.db.from('notifications').select('body').eq('exhibit_id', id)).data).toEqual([]);
   });
   it('onaylanan sergi hemen vitrinde ve sıralamada', async () => {
-    for (const id of [a, b]) expect((await mod.db.rpc('review_exhibit', { p_id: id, p_approve: true })).error).toBeNull();
+    for (const id of [a, b]) expect((await review(mod, id)).error).toBeNull();
     const c = await anon().from('exhibit_cards').select('*').eq('id', a).single();
     expect(c.data).toMatchObject({ brand: 'BMW', model: 'E36', area: 'Batıkent', rating: 1000 });
     expect(c.data.cover).toContain(owner.id);
@@ -71,7 +71,7 @@ describe('sergi kuralları', () => {
   });
   it('düzenlenen sergi yeniden onaya düşer, başkası düzenleyemez', async () => {
     const id = await exhibit(owner);
-    await mod.db.rpc('review_exhibit', { p_id: id, p_approve: true });
+    await review(mod, id);
     const p = car({ ...(await ids()), color: 'Yeşil' });
     expect((await other.db.rpc('submit_exhibit', { p, p_photos: await photos(other), p_id: id })).error).toBeTruthy();
     expect((await owner.db.rpc('submit_exhibit', { p, p_photos: await photos(owner), p_id: id })).error).toBeNull();
@@ -154,7 +154,7 @@ describe('rozet, bildirim ve hesap', () => {
   });
   it('ziyaretçi bildirir, moderatör gizler', async () => {
     const id = await exhibit(owner);
-    await mod.db.rpc('review_exhibit', { p_id: id, p_approve: true });
+    await review(mod, id);
     expect((await anon().rpc('report_exhibit', { p_id: id, p_reason: 'Açık plaka' })).error).toBeNull();
     expect((await voter.db.from('reports').select('id')).data).toEqual([]);
     expect((await mod.db.from('reports').select('id').eq('exhibit_id', id)).data).toHaveLength(1);
@@ -168,6 +168,8 @@ describe('rozet, bildirim ve hesap', () => {
   });
   it('hesap silinince sergileri de gider', async () => {
     const u = await user('silinecek'), id = await exhibit(u);
+    await u.db.rpc('delete_exhibit', { p_id: id });
+    await clean(u);
     expect((await u.db.rpc('delete_my_account')).error).toBeNull();
     expect((await admin.from('exhibits').select('id').eq('id', id)).data).toEqual([]);
   });
