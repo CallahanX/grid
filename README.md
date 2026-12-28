@@ -1,6 +1,8 @@
 # GRID
 
 > **Durum: girişim fikri, geliştirme aşamasında.** GRID henüz aktif bir hizmet değildir. Yayındaki site deneme sürümüdür.
+>
+> **Proje Sahibi:** Doğukan Özkan
 
 Online otomobil fuarı ve araç oylama platformu fikri. Araç sahipleri otomobillerini satmak için değil sergilemek için ekler; ziyaretçiler "Kafa Kafaya" düellolarda oy verir ve semt sıralaması oluşur. Planlanan pilot bölge Ankara.
 

@@ -25,6 +25,7 @@ export function Home() {
     <div className="wrap shell">
       <aside className="side-tree"><FilterTree f={f} set={set} /></aside>
       <div className="stack big">
+        <section className="notice"><h2>GRID geliştirme aşamasında</h2><p>Bu site bir girişim fikrinin deneme sürümüdür ve henüz aktif değildir.</p><p>Proje Sahibi: <b>Doğukan Özkan</b></p></section>
         <section className="hero"><h1>Hangisini Grid’e çekersin?</h1><Duel /></section>
         {now && <section className="stack">
           <div className="row between"><h2>{at(area)} öne çıkanlar</h2><Link className="link" to={filterUrl({ district, area })}>Tümünü gör</Link></div>
